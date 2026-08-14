@@ -1,0 +1,664 @@
+/*
+ * main.css — panel frame, content header, and everything the views render:
+ * shelves, cards, track rows, playlist headers, modals, context menus.
+ */
+
+.panel {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 26px 0;
+    gap: 8px;
+}
+
+/* Above the ::before backdrop declared in anim.css. */
+.panel-shell,
+.nowplaying,
+.toasts,
+.modal-host,
+.ctx-host {
+    position: relative;
+    z-index: 1;
+}
+
+.panel-shell {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
+}
+
+/* ── Content column ────────────────────────────────────────────────── */
+
+.content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+/* Tinted from the album art. Sits behind the scroll area and fades out over ~340px so
+ * the list below it stays on flat --surface and remains readable. */
+.content::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 340px;
+    background: linear-gradient(180deg, var(--accent-soft), transparent);
+    opacity: 0.9;
+    transition: background var(--slow) var(--ease);
+    pointer-events: none;
+}
+
+.content-head {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: var(--nav-h);
+    flex: 0 0 var(--nav-h);
+    padding: 0 22px;
+}
+
+.head-nav { display: flex; gap: 8px; }
+
+.head-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 380px;
+    height: 40px;
+    padding: 0 14px;
+    background: var(--surface-3);
+    border: 1px solid transparent;
+    border-radius: 500px;
+    transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.head-search:focus-within {
+    background: var(--surface-hi);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+.head-search svg { width: 18px; height: 18px; flex: 0 0 18px; color: var(--text-dim); }
+.head-search input {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    cursor: text;
+}
+.head-search input::placeholder { color: var(--text-dim); }
+
+.head-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    color: var(--text-dim);
+    font-size: 12px;
+}
+
+/* Read-only badge shown to passengers and to anyone on foot. */
+.head-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 500px;
+    font-size: 12px;
+    font-weight: 500;
+}
+.head-badge svg { width: 14px; height: 14px; flex: 0 0 14px; }
+
+.content-scroll {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 22px 34px;
+}
+
+/* ── Shelves ───────────────────────────────────────────────────────── */
+
+.shelf { margin-bottom: 34px; }
+
+.shelf-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+.shelf-title {
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+.shelf-more {
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    transition: color var(--fast) var(--ease);
+}
+.shelf-more:hover { color: var(--text); }
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    position: relative;
+    padding: 15px;
+    text-align: left;
+    background: var(--surface-2);
+    border-radius: var(--radius);
+    transition: background var(--normal) var(--ease);
+}
+.card:hover { background: var(--surface-3); }
+
+.card-art {
+    position: relative;
+    margin-bottom: 15px;
+    aspect-ratio: 1;
+    background: var(--surface-3);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.card-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Placeholder for playlists with no tracks yet. */
+.card-art.is-empty {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--surface-hi), var(--surface-3));
+}
+.card-art.is-empty svg { width: 34%; height: 34%; color: var(--text-faint); }
+
+/* Station tiles. The gradient is set inline from the station's own colour; the glyph is
+ * brighter than the empty-playlist one because this tile is a destination, not a gap. */
+.card-art.is-tinted {
+    display: grid;
+    place-items: center;
+}
+.card-art.is-tinted svg {
+    width: 38%;
+    height: 38%;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.card-name {
+    margin-bottom: 5px;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.card-sub {
+    color: var(--text-dim);
+    font-size: 13px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Floating play button. Parked below the card and lifted into place on hover, so it is
+ * never in the way while browsing. */
+.card-play {
+    position: absolute;
+    right: 16px;
+    bottom: 96px;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    color: #000;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition: opacity var(--normal) var(--ease), transform var(--normal) var(--ease),
+                background var(--fast) var(--ease);
+    pointer-events: none;
+}
+.card:hover .card-play {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+.card-play:hover { background: var(--green-hi); transform: scale(1.05); }
+.card-play svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+
+/* ── Track rows ────────────────────────────────────────────────────── */
+
+.track-list { display: flex; flex-direction: column; }
+
+.track-head {
+    display: grid;
+    grid-template-columns: 34px 1fr 90px 62px;
+    align-items: center;
+    gap: 14px;
+    height: 36px;
+    margin-bottom: 8px;
+    padding: 0 14px;
+    color: var(--text-dim);
+    font-size: 12px;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+/* The last heading cell is the duration icon rather than a word. base.css sizes every svg
+   at 100%, and this cell has no fixed height for that percentage to resolve against, so
+   without an explicit size the icon falls back to the SVG default of 150px tall and spills
+   out of the 36px row. */
+.track-head > div:last-child { display: flex; justify-content: flex-end; }
+.track-head svg { width: 16px; height: 16px; flex: 0 0 16px; }
+
+.track-row {
+    display: grid;
+    grid-template-columns: 34px 1fr 90px 62px;
+    align-items: center;
+    gap: 14px;
+    height: 56px;
+    padding: 0 14px;
+    text-align: left;
+    border-radius: 4px;
+    transition: background var(--fast) var(--ease);
+}
+.track-row:hover { background: rgba(255, 255, 255, 0.08); }
+
+.track-index {
+    display: grid;
+    place-items: center;
+    color: var(--text-dim);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+/* The index is swapped for a play glyph on hover — same slot, no layout shift. */
+.track-row:hover .track-index .idx-num { display: none; }
+.track-index .idx-play { display: none; width: 15px; height: 15px; color: var(--text); }
+.track-index .idx-play path { fill: currentColor; stroke: none; }
+.track-row:hover .track-index .idx-play { display: block; }
+
+.track-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+.track-art {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    background: var(--surface-3);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.track-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.track-text { min-width: 0; }
+.track-title {
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.track-author {
+    color: var(--text-dim);
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.track-row.is-playing .track-title { color: var(--green); }
+
+.track-meta {
+    color: var(--text-dim);
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.track-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    color: var(--text-dim);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+/* Row actions stay hidden until hover so a long list is not a wall of icons. */
+.track-actions .icon-btn {
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+    opacity: 0;
+    transition: opacity var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.track-row:hover .track-actions .icon-btn,
+.track-actions .icon-btn.is-liked { opacity: 1; }
+.track-actions .icon-btn.is-liked { color: var(--green); }
+.track-actions .track-time { min-width: 38px; text-align: right; }
+
+/* ── Playlist / collection header ──────────────────────────────────── */
+
+.collection-head {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    margin: 6px 0 26px;
+}
+.collection-art {
+    width: 188px;
+    height: 188px;
+    flex: 0 0 188px;
+    background: var(--surface-3);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6);
+}
+.collection-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.collection-art.is-liked {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #4400a0, #9b6cff);
+}
+.collection-art.is-liked svg { width: 44%; height: 44%; color: #fff; }
+.collection-art.is-liked svg path { fill: currentColor; }
+
+.collection-kind {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+}
+.collection-name {
+    margin: 8px 0 14px;
+    font-size: 60px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    /* Long names shrink rather than wrapping to three lines and shoving the list down. */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.collection-name.is-long { font-size: 38px; letter-spacing: -1px; }
+.collection-sub { color: var(--text-dim); font-size: 14px; }
+.collection-sub b { color: var(--text); font-weight: 700; }
+
+/* Sits above the results when they came from a pasted playlist link. Padded rather than
+   bordered so it reads as part of the list it introduces, not as a dialog over it. */
+.import-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    background: var(--surface, rgba(255, 255, 255, 0.06));
+}
+.import-text { flex: 1; min-width: 0; }
+.import-name {
+    font-size: 16px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.import-sub {
+    margin-top: 3px;
+    color: var(--text-dim);
+    font-size: 12px;
+}
+/* The banner's buttons are inline with text, so they cannot carry the 30px pill padding
+   the modal ones do without pushing the name into an ellipsis on a narrow panel. */
+.import-banner .btn { padding: 9px 18px; font-size: 13px; }
+.import-banner .btn[disabled] { opacity: 0.5; transform: none; }
+
+.collection-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 20px;
+}
+.play-fab {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    color: #000;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    transition: transform var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.play-fab:hover { transform: scale(1.05); background: var(--green-hi); }
+.play-fab:active { transform: scale(0.97); }
+.play-fab svg { width: 24px; height: 24px; fill: currentColor; stroke: none; }
+.play-fab:disabled { background: var(--surface-hi); color: var(--text-faint); transform: none; }
+
+/* ── Empty states ──────────────────────────────────────────────────── */
+
+.empty-state {
+    display: grid;
+    place-items: center;
+    gap: 12px;
+    padding: 76px 20px;
+    text-align: center;
+}
+.empty-state svg { width: 46px; height: 46px; color: var(--text-faint); }
+.empty-title { font-size: 21px; font-weight: 700; }
+.empty-sub { max-width: 420px; color: var(--text-dim); font-size: 14px; line-height: 1.6; }
+
+/* ── Modal ─────────────────────────────────────────────────────────── */
+
+.modal-host {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.6);
+}
+.modal {
+    width: 420px;
+    max-width: calc(100vw - 60px);
+    padding: 26px;
+    background: var(--surface-3);
+    border-radius: var(--radius);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.modal h2 { margin-bottom: 18px; font-size: 22px; font-weight: 700; }
+.modal input {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--surface-hi);
+    border-radius: 4px;
+    font-size: 15px;
+    cursor: text;
+}
+/* A share code is meant to be read off the screen to somebody, so it is sized to be
+ * legible from wherever the player actually sits, and spaced so no two characters run
+ * together when they say it out loud. */
+.modal-code {
+    padding: 18px 0;
+    background: var(--surface-hi);
+    border-radius: 6px;
+    font-family: Consolas, "SF Mono", monospace;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: 10px;
+    text-align: center;
+    text-indent: 10px;    /* offsets the trailing letter-spacing so it reads centred */
+    user-select: text;
+}
+.modal-hint {
+    margin-top: 14px;
+    color: var(--text-dim);
+    font-size: 13px;
+    line-height: 1.5;
+}
+.btn-ghost.is-danger { color: var(--text-dim); }
+.btn-ghost.is-danger:hover { color: #f15e6c; }
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+.btn {
+    padding: 11px 30px;
+    border-radius: 500px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: transform var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.btn:hover { transform: scale(1.04); }
+.btn-primary { color: #000; background: var(--text); }
+.btn-primary:hover { background: #fff; }
+.btn-ghost { color: var(--text); }
+
+/* ── Settings ──────────────────────────────────────────────────────── */
+
+.settings-section {
+    margin: 26px 0 6px;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+}
+.settings-section:first-of-type { margin-top: 0; }
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 15px 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.setting-text { flex: 1; min-width: 0; }
+.setting-name { font-size: 15px; font-weight: 600; }
+.setting-sub {
+    margin-top: 4px;
+    max-width: 520px;
+    color: var(--text-dim);
+    font-size: 13px;
+    line-height: 1.5;
+}
+.setting-control { flex: 0 0 auto; }
+.setting-btn { padding: 8px 20px; font-size: 13px; }
+.setting-btn[disabled] { color: var(--text-faint); transform: none; }
+.setting-cmd {
+    display: inline-block;
+    padding: 5px 10px;
+    color: var(--text);
+    background: var(--surface-3);
+    border-radius: 4px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+}
+
+/* A native range input rather than the player bar's custom track: this one is dragged
+   with a mouse that is already visible, so it gets nothing from the hover behaviour that
+   one has, and the readout beside it says the value out loud. */
+.setting-slider { display: flex; align-items: center; gap: 12px; }
+.setting-slider.is-disabled { opacity: 0.45; }
+.setting-readout {
+    width: 40px;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+.setting-slider input[type="range"] {
+    -webkit-appearance: none;
+    width: 160px;
+    height: 4px;
+    background: var(--surface-hi);
+    border-radius: 2px;
+    cursor: pointer;
+}
+.setting-slider input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 13px;
+    height: 13px;
+    background: #fff;
+    border-radius: 50%;
+}
+.setting-slider input[type="range"]:disabled { cursor: default; }
+
+/* The knob travels rather than the track filling: the movement is what reads as on/off
+   at a glance, and the colour alone does not survive a dark screenshot. */
+.switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: var(--surface-hi);
+    border-radius: 500px;
+    transition: background var(--fast) var(--ease);
+}
+.switch.is-on { background: var(--green); }
+.switch[disabled] { opacity: 0.45; }
+.switch-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform var(--fast) var(--ease);
+}
+.switch.is-on .switch-knob { transform: translateX(20px); }
+
+/* ── Context menu ──────────────────────────────────────────────────── */
+
+.ctx-host { position: fixed; inset: 0; z-index: 50; }
+.ctx-menu {
+    position: absolute;
+    min-width: 210px;
+    padding: 5px;
+    background: var(--surface-3);
+    border-radius: 4px;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6);
+}
+.ctx-item {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+    text-align: left;
+    border-radius: 3px;
+    font-size: 14px;
+    transition: background var(--fast) var(--ease);
+}
+.ctx-item:hover { background: var(--surface-hi); }
+.ctx-item.is-danger { color: #f2696b; }
+.ctx-sep { height: 1px; margin: 5px 0; background: rgba(255, 255, 255, 0.1); }
+.ctx-label {
+    padding: 8px 12px 5px;
+    color: var(--text-faint);
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}

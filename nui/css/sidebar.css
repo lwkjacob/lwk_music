@@ -1,0 +1,165 @@
+/*
+ * sidebar.css — the left rail: brand, primary nav, playlist library
+ */
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 246px;
+    flex: 0 0 246px;
+    padding: 8px 8px 0;
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+/* ── Brand ─────────────────────────────────────────────────────────── */
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 14px 18px;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.2px;
+}
+.sidebar-brand b {
+    font-weight: 700;
+    color: var(--green);
+}
+/* Sized larger than the 26px the old inline mark used: the logo carries a wide
+   transparent margin, so the artwork inside it reads smaller than the box. */
+.brand-mark {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    object-fit: contain;
+    margin: -4px;
+}
+
+/* ── Primary nav ───────────────────────────────────────────────────── */
+
+.sidebar-nav {
+    list-style: none;
+    padding: 0 6px 14px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 9px 10px;
+    color: var(--text-dim);
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 4px;
+    transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.nav-item svg { width: 22px; height: 22px; flex: 0 0 22px; }
+.nav-item:hover { color: var(--text); }
+.nav-item.is-active {
+    color: var(--text);
+    background: var(--surface-3);
+}
+
+/* ── Library ───────────────────────────────────────────────────────── */
+
+.sidebar-library {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;          /* lets .library-list scroll instead of stretching the rail */
+    margin-top: 8px;
+    padding-top: 8px;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+}
+
+.library-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px 10px;
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+/* The two buttons sit as one group against the heading, rather than the heading and the
+ * buttons splitting the row three ways. */
+.library-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.library-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 6px 10px;
+}
+
+.library-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 7px 8px;
+    text-align: left;
+    border-radius: 4px;
+    transition: background var(--fast) var(--ease);
+}
+.library-item:hover { background: var(--surface-2); }
+.library-item.is-active { background: var(--surface-3); }
+
+.library-item .li-art {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    background: linear-gradient(135deg, var(--accent), var(--surface-3));
+    border-radius: 4px;
+    overflow: hidden;
+}
+.library-item .li-art svg { width: 18px; height: 18px; color: rgba(255,255,255,0.85); }
+.library-item .li-art img { width: 100%; height: 100%; object-fit: cover; }
+
+.library-item .li-meta { min-width: 0; }
+.library-item .li-name {
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.library-item .li-sub {
+    color: var(--text-dim);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.library-item.is-playing .li-name { color: var(--green); }
+
+.library-empty {
+    padding: 14px;
+    color: var(--text-faint);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* ── Footer ────────────────────────────────────────────────────────── */
+
+.sidebar-foot {
+    padding: 10px 14px 14px;
+    color: var(--text-faint);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.sidebar-foot.is-warning { color: #e8b339; }

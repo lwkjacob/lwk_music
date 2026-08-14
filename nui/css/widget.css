@@ -1,0 +1,137 @@
+/*
+ * widget.css — the small in-vehicle now-playing card
+ *
+ * Never interactive: pointer-events are off so it cannot swallow a click even if the
+ * panel happens to be open behind it. Position comes from Config.widgetPosition, and
+ * the slide-in direction follows from it so the card always enters from its own edge.
+ */
+
+.widget {
+    position: fixed;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 296px;
+    padding: 10px;
+    background: rgba(18, 18, 18, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    /*
+     * No backdrop-filter here. The game is not part of this page's backdrop, so blurring
+     * it samples the transparent page behind the card and fills it with black — it reads
+     * as a solid box sitting on the HUD rather than frosted glass.
+     *
+     * The shadow is kept tight for the same reason: a wide soft shadow over a dark night
+     * scene has no edge to read against and just looks like a second, larger box.
+     */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4),
+                0 0 0 1px var(--accent-soft);
+    pointer-events: none;
+    opacity: 0;
+}
+
+.widget[data-position="bottom-left"]  { left: 26px;  bottom: 26px; transform: translate3d(0, 130%, 0); }
+.widget[data-position="bottom-right"] { right: 26px; bottom: 26px; transform: translate3d(0, 130%, 0); }
+.widget[data-position="top-left"]     { left: 26px;  top: 26px;    transform: translate3d(0, -130%, 0); }
+.widget[data-position="top-right"]    { right: 26px; top: 26px;    transform: translate3d(0, -130%, 0); }
+
+/* Dragged to an arbitrary spot: left/top come from inline styles, so this only supplies
+   the off-screen state the slide-in animates out of. */
+.widget[data-position="custom"] { transform: translate3d(0, 16px, 0); }
+
+.widget.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* ── Move mode (/radiowidget) ──────────────────────────────────────────── */
+
+/* The only time the card accepts input. Everywhere else it stays click-through so it
+   cannot swallow a click meant for the panel or the game behind it. */
+.widget.is-editing {
+    pointer-events: auto;
+    cursor: grab;
+    opacity: 1;
+    outline: 2px dashed var(--accent);
+    outline-offset: 4px;
+}
+.widget.is-editing.is-dragging { cursor: grabbing; }
+
+/* No transition while dragging. The card has to sit exactly under the pointer; easing
+   left/top makes it trail behind and feel like it is fighting you. */
+.widget.is-dragging { transition: none; }
+
+.widget-hint {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 8px);
+    color: var(--text-dim);
+    font-size: 11px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+.widget:not(.is-editing) .widget-hint { display: none; }
+
+.widget-art {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    background: var(--surface-3);
+    border-radius: 6px;
+    overflow: hidden;
+}
+.widget-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0;
+    transition: opacity var(--normal) var(--ease);
+}
+.widget-art img.is-loaded { opacity: 1; }
+
+.widget-meta {
+    flex: 1;
+    min-width: 0;
+    /* Clipping parent for the marquee. */
+    overflow: hidden;
+}
+
+.widget-title {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.widget-author {
+    margin-top: 1px;
+    color: var(--text-dim);
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.widget-progress {
+    height: 3px;
+    margin-top: 8px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 2px;
+    overflow: hidden;
+}
+.widget-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left center;
+    transform: scaleX(0);
+    /* Updated once a second, so the transition covers the gap between ticks and the bar
+     * creeps instead of stepping. */
+    transition: transform 1s linear, background var(--slow) var(--ease);
+    will-change: transform;
+}
+
+/* Paused: the bar stops creeping and the card dims slightly. */
+.widget.is-paused { opacity: 0.75; }
+.widget.is-paused .widget-progress-fill { transition: transform var(--fast) var(--ease); }
