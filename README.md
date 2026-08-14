@@ -4,7 +4,7 @@
 
 ---
 
-A Spotify-style car stereo for FiveM.
+A car radio for FiveM.
 
 ![Home](images/01-home.png)
 
@@ -13,7 +13,7 @@ A Spotify-style car stereo for FiveM.
 ## Features
 
 - **The panel**
-  - Search YouTube, or paste a link — a playlist link brings the whole playlist in
+  - Search YouTube, or paste a link a playlist link brings the whole playlist in
   - Playlists, Liked Songs, and recently played
   - Queue with drag-to-reorder, shuffle and repeat
   - Six curated stations out of the box, editable in `data/stations.json`
@@ -22,7 +22,7 @@ A Spotify-style car stereo for FiveM.
 - **Playback**
   - Server-authoritative, so passengers and bystanders hear the same thing at the
     same point in the track
-  - Positional volume — full inside the car, falling off with distance outside,
+  - Positional volume full inside the car, falling off with distance outside,
     louder with the windows down
   - Keeps playing when the queue ends, picking something similar
   - Music stays with the car: get out, get back in, it carries on
